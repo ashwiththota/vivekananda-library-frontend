@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Vivekananda Library</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header id="home">
+        <nav class="navbar">
+            <a href="#home" class="brand">
+    <img src="./images/logo.jpeg" alt="Swami Vivekananda">
+    <span>Vivekananda Library</span>
+</a>
+
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#books">Books</a></li>
+                <li><a href="#membership">Membership</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <span class="tagline">
+                    KNOWLEDGE | COMMUNITY | GROWTH
+                </span>
+
+                <h1>A world of knowledge awaits you.</h1>
+
+                <p>
+                    Welcome to Vivekananda Library, Naleshwar.
+                    Discover new ideas, prepare for your future
+                    and develop a lifelong love of reading.
+                </p>
+
+                <a href="#books" class="btn btn-gold">
+                    Explore Books →
+                </a>
+            </div>
+
+            <div class="hero-image">
+                <img src="./images/logo.jpeg" alt="Swami Vivekananda">
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about section-padding" id="about">
+
+            <div class="about-content">
+                <span class="section-label">OUR LIBRARY</span>
+
+                <h2>A place to read, learn and grow.</h2>
+
+                <p>
+                    Our vision is to create a welcoming space
+                    where students, children and members of
+                    the community can discover knowledge
+                    through books.
+                </p>
+
+                <a href="#membership" class="btn btn-green">
+                    Become a Member
+                </a>
+            </div>
+
+            <div class="quote">
+                <blockquote>
+                    “Arise, awake, and stop not till
+                    the goal is reached.”
+                </blockquote>
+
+                <p>— Swami Vivekananda</p>
+            </div>
+
+        </section>
+
+        <!-- Book Collection -->
+        <section class="books section-padding" id="books">
+
+            <span class="tagline">DISCOVER KNOWLEDGE</span>
+
+            <h2>Explore our book collection</h2>
+
+            <p>
+                Find books that inspire, educate and
+                help you achieve your goals.
+            </p>
+
+            <div class="search-container">
+
+                <input
+                    type="search"
+                    id="bookSearch"
+                    aria-label="Search by book name"
+                    placeholder="Search by book name..."
+                >
+
+                <select id="categoryFilter" aria-label="Book category">
+                    <option value="all">All Categories</option>
+                    <option value="telangana">Telangana Movement</option>
+                    <option value="history">History</option>
+                    <option value="spiritual">Spirituality</option>
+                    <option value="exams">Government Exams</option>
+                    <option value="gk">General Knowledge</option>
+                </select>
+
+                <button id="searchButton" class="btn btn-gold">
+                    Search
+                </button>
+
+            </div>
+
+            <div class="book-grid">
+
+                <article class="book-card" data-category="telangana">
+                    <div class="book-icon">📚</div>
+                    <h3>Telangana Movement Books</h3>
+                    <p>
+                        Books on the Telangana statehood
+                        movement and regional history.
+                    </p>
+                </article>
+
+                <article class="book-card" data-category="history">
+                    <div class="book-icon">🏛️</div>
+                    <h3>History Books</h3>
+                    <p>
+                        Explore historical events,
+                        regions and great personalities.
+                    </p>
+                </article>
+
+                <article class="book-card" data-category="spiritual">
+                    <div class="book-icon">🪷</div>
+                    <h3>Spiritual Books</h3>
+                    <p>
+                        Discover spiritual wisdom,
+                        values and philosophy.
+                    </p>
+                </article>
+
+                <article class="book-card" data-category="exams">
+                    <div class="book-icon">🎓</div>
+                    <h3>Government Exam Preparation</h3>
+                    <p>
+                        Useful resources for competitive
+                        government examinations.
+                    </p>
+                </article>
+
+                <article class="book-card" data-category="gk">
+                    <div class="book-icon">📖</div>
+                    <h3>General Knowledge Books</h3>
+                    <p>
+                        Improve your general awareness
+                        and all-round knowledge.
+                    </p>
+                </article>
+
+            </div>
+
+            <p id="searchMessage" role="status"></p>
+            <ul id="bookResults"></ul>
+
+        </section>
+
+        <!-- Founder and Membership Section -->
+        <section class="community section-padding">
+
+            <div class="founder">
+
+                <span class="section-label">OUR FOUNDER</span>
+
+                <h2>Meet our founder</h2>
+
+                <div class="founder-profile">
+
+                    <div class="founder-avatar">RS</div>
+
+                    <div>
+                        <h3>Royyala Shekar</h3>
+
+                        <p>Founder, Vivekananda Library</p>
+
+                        <a href="tel:+919912127215" class="btn btn-green">
+                            ☎ +91 9912127215
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="membership" id="membership">
+
+                <span class="section-label">JOIN OUR COMMUNITY</span>
+
+                <h2>Become a library member</h2>
+
+                <p>
+                    Begin your journey towards knowledge
+                    and lifelong learning.
+                </p>
+
+                <form id="membershipForm">
+
+                    <div class="form-group">
+                        <label for="fullName">Full Name *</label>
+                        <input
+                            type="text"
+                            id="fullName"
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number *</label>
+                        <input
+                            type="tel"
+                            id="mobile"
+                            placeholder="10-digit mobile number"
+                            pattern="[0-9]{10}"
+                            maxlength="10"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="village">Village / Town *</label>
+                        <input
+                            type="text"
+                            id="village"
+                            placeholder="Enter your village or town"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="occupation">Occupation *</label>
+                        <select id="occupation" required>
+                            <option value="">Select occupation</option>
+                            <option>Student</option>
+                            <option>Job Aspirant</option>
+                            <option>Employee</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-green register-btn">
+                        Register Now →
+                    </button>
+
+                    <p class="form-note">
+                        Demo form: registration details are not saved.
+                    </p>
+
+                    <p id="formMessage" role="status"></p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <!-- Contact Section -->
+        <section class="contact section-padding" id="contact">
+
+            <span class="section-label">WE WELCOME YOU</span>
+
+            <h2>Visit our library</h2>
+
+            <div class="contact-grid">
+
+                <article class="contact-card">
+                    <h3>🕒 Opening Hours</h3>
+
+                    <p class="working-days">
+                        Monday – Saturday
+                    </p>
+
+                    <p class="working-time">
+                        6:00 PM – 8:00 PM
+                    </p>
+                </article>
+
+                <article class="contact-card">
+                    <h3>📍 Our Location</h3>
+
+                    <address>
+                        Street No. 13, Naleshwar,<br>
+                        Navipet, Nizamabad,<br>
+                        Telangana – 503246
+                    </address>
+
+                    <a
+                        href="https://www.google.com/maps/place/Naleshwar,+Telangana+503246/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-green"
+                    >
+                        View on Google Maps ↗
+                    </a>
+                </article>
+
+                <article class="contact-card">
+                    <h3>☎ Contact Us</h3>
+
+                    <p>
+                        <strong>Phone:</strong>
+                        <a href="tel:+919912127215">
+                            +91 9912127215
+                        </a>
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        <a href="mailto:shekarroyyala@gmail.com">
+                            shekarroyyala@gmail.com
+                        </a>
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+
+            <div>
+                <h2>Vivekananda Library</h2>
+                <p class="tagline">Read. Learn. Grow.</p>
+            </div>
+
+            <p>Naleshwar, Nizamabad, Telangana – 503246</p>
+
+            <div class="footer-links">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#books">Books</a>
+                <a href="#membership">Membership</a>
+                <a href="#contact">Contact</a>
+            </div>
+
+        </div>
+
+        <p class="copyright">
+            © 2026 Vivekananda Library. All rights reserved.
+        </p>
+    </footer>
+
+</body>
+</html>
