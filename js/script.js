@@ -1,183 +1,100 @@
-
-// =============================
-// 1. Book Catalogue
-// =============================
-
-// Add actual library book titles here later.
-//
-// Example format:
-// { title: "Book Name", category: "history" }
-
-const books = [];
-
-
-// =============================
-// 2. Select HTML Elements
-// =============================
+// Set this to the deployed API origin when the site and API are hosted separately.
+const API_BASE_URL = window.LIBRARY_API_BASE_URL || "http://localhost:3000";
 
 const bookSearch = document.getElementById("bookSearch");
-
 const categoryFilter = document.getElementById("categoryFilter");
-
 const searchButton = document.getElementById("searchButton");
-
 const bookCards = document.querySelectorAll(".book-card");
-
 const searchMessage = document.getElementById("searchMessage");
-
 const bookResults = document.getElementById("bookResults");
 
-
-// =============================
-// 3. Search and Filter Function
-// =============================
-
-function filterBooks() {
-
-    const searchValue = bookSearch.value.trim().toLowerCase();
-
+async function filterBooks() {
+    const searchValue = bookSearch.value.trim();
     const selectedCategory = categoryFilter.value;
 
-    // Filter category cards
-
-    bookCards.forEach(function (card) {
-
-        const cardCategory = card.dataset.category;
-
-        const matchesCategory =
-            selectedCategory === "all" ||
-            cardCategory === selectedCategory;
-
-        card.hidden = !matchesCategory;
-
+    bookCards.forEach((card) => {
+        card.hidden = selectedCategory !== "all" &&
+            card.dataset.category !== selectedCategory;
     });
-
-    // Clear previous book results
-
     bookResults.replaceChildren();
+    searchMessage.textContent = "Loading books…";
 
-    // Check whether book data is available
+    const params = new URLSearchParams();
+    if (searchValue) params.set("search", searchValue);
+    if (selectedCategory !== "all") params.set("category", selectedCategory);
 
-    if (books.length === 0) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/books?${params}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load books.");
 
-        if (searchValue !== "") {
-
-            searchMessage.textContent =
-                "Individual book titles will be added soon.";
-
-        } else {
-
-            searchMessage.textContent =
-                "Explore our available book categories.";
-
+        if (data.books.length === 0) {
+            searchMessage.textContent = searchValue
+                ? "No matching books found."
+                : "No individual book titles have been added yet.";
+            return;
         }
 
-        return;
-    }
-
-    // Search by book name only
-
-    const filteredBooks = books.filter(function (book) {
-
-        const matchesName = book.title
-            .toLowerCase()
-            .includes(searchValue);
-
-        const matchesCategory =
-            selectedCategory === "all" ||
-            book.category === selectedCategory;
-
-        return matchesName && matchesCategory;
-
-    });
-
-    // Display matching books
-
-    if (filteredBooks.length === 0) {
-
-        searchMessage.textContent = "No matching books found.";
-
-    } else {
-
-        searchMessage.textContent =
-            filteredBooks.length + " book(s) found.";
-
-        filteredBooks.forEach(function (book) {
-
-            const listItem = document.createElement("li");
-
-            listItem.textContent = book.title;
-
-            bookResults.appendChild(listItem);
-
+        searchMessage.textContent = `${data.books.length} book(s) found.`;
+        data.books.forEach((book) => {
+            const item = document.createElement("li");
+            item.textContent = book.author
+                ? `${book.title} — ${book.author}`
+                : book.title;
+            bookResults.appendChild(item);
         });
+    } catch (error) {
+        searchMessage.textContent =
+            "Could not connect to the library. Please try again later.";
+        console.error("Book search failed:", error);
     }
 }
 
-
-// =============================
-// 4. Event Listeners
-// =============================
-
 searchButton.addEventListener("click", filterBooks);
-
 bookSearch.addEventListener("input", filterBooks);
-
 categoryFilter.addEventListener("change", filterBooks);
-
 filterBooks();
 
+const membershipForm = document.getElementById("membershipForm");
+const formMessage = document.getElementById("formMessage");
 
-// =============================
-// 5. Membership Form
-// =============================
-
-const membershipForm =
-    document.getElementById("membershipForm");
-
-const formMessage =
-    document.getElementById("formMessage");
-
-membershipForm.addEventListener("submit", function (event) {
-
+membershipForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const fullName =
-        document.getElementById("fullName").value.trim();
+    const submitButton = membershipForm.querySelector('button[type="submit"]');
+    const payload = {
+        fullName: document.getElementById("fullName").value.trim(),
+        mobile: document.getElementById("mobile").value.trim(),
+        village: document.getElementById("village").value.trim(),
+        occupation: document.getElementById("occupation").value,
+    };
 
-    const mobile =
-        document.getElementById("mobile").value.trim();
+    formMessage.textContent = "";
+    submitButton.disabled = true;
 
-    const village =
-        document.getElementById("village").value.trim();
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/members`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+        const data = await response.json();
 
-    if (fullName === "" || village === "") {
+        if (!response.ok) {
+            formMessage.textContent = data.error || "Registration could not be submitted.";
+            formMessage.style.color = "#a00000";
+            return;
+        }
 
+        formMessage.textContent = "Thank you! Your registration has been received.";
+        formMessage.style.color = "#06351e";
+        membershipForm.reset();
+    } catch (error) {
         formMessage.textContent =
-            "Please enter all required details.";
-
+            "Could not connect to the library. Please try again later.";
         formMessage.style.color = "#a00000";
-
-        return;
+        console.error("Membership submission failed:", error);
+    } finally {
+        submitButton.disabled = false;
     }
-
-    if (!/^[0-9]{10}$/.test(mobile)) {
-
-        formMessage.textContent =
-            "Please enter a valid 10-digit mobile number.";
-
-        formMessage.style.color = "#a00000";
-
-        return;
-    }
-
-    formMessage.textContent =
-        "Thank you, " + fullName +
-        "! Your form has been validated. " +
-        "This is a demo; registration has not been saved.";
-
-    formMessage.style.color = "#06351e";
-
-    membershipForm.reset();
-
 });
