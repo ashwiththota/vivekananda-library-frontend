@@ -52,8 +52,8 @@ app.get("/api/books", async (req, res, next) => {
     const values = [];
     const filters = [];
     if (search) {
-      values.push(`%${search.replace(/[\\%_]/g, "\\$&")}%`);
-      filters.push(`title ILIKE $1 ESCAPE E'\\\\'`);
+      values.push(search);
+      filters.push(`strpos(lower(title), lower($1)) > 0`);
     }
     if (category !== "all") {
       values.push(category);
