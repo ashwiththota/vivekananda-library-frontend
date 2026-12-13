@@ -31,7 +31,18 @@ The API listens on `http://localhost:3000`. Add the frontend's local origin to `
 - `GET /api/books?search=history&category=history` returns up to 200 matching books. Categories: `telangana`, `history`, `spiritual`, `exams`, `gk`, or `all`.
 - `POST /api/members` accepts JSON with `fullName`, `mobile`, `village`, and `occupation`.
 
-The schema starts with an empty catalog. Add real titles to the `books` table; the UI will display them from the API.
+The schema starts with an empty catalog. Add real titles to the `books` table; the UI will display them from the API. The current website has only category descriptions, not individual book records, so add the library's real catalog before expecting title search results.
+
+## Frontend API URL
+
+The frontend defaults to `http://localhost:3000` for local development. When deploying the API separately, set this variable in `index.html` before the existing deferred `js/script.js` tag:
+
+```html
+<script>window.LIBRARY_API_BASE_URL = "https://your-api-host.example";</script>
+<script src="js/script.js" defer></script>
+```
+
+Use your actual API origin and add the frontend's origin (for example, `https://your-library-site.example`) to `FRONTEND_ORIGINS` on the API host.
 
 ## Production
 
