@@ -1,59 +1,170 @@
-// Set this to the deployed API origin when the site and API are hosted separately.
-const API_BASE_URL = window.LIBRARY_API_BASE_URL || "http://localhost:3000";
+const API_BASE_URL =
+    window.LIBRARY_API_BASE_URL || "http://localhost:3000";
 
 const bookSearch = document.getElementById("bookSearch");
 const categoryFilter = document.getElementById("categoryFilter");
 const searchButton = document.getElementById("searchButton");
-const bookCards = document.querySelectorAll(".book-card");
 const searchMessage = document.getElementById("searchMessage");
 const bookResults = document.getElementById("bookResults");
 
-async function filterBooks() {
+const viewAllBooks = document.getElementById("viewAllBooks");
+const pagination = document.getElementById("pagination");
+const prevPage = document.getElementById("prevPage");
+const nextPage = document.getElementById("nextPage");
+const pageInfo = document.getElementById("pageInfo");
+
+let currentPage = 1;
+let totalPages = 0;
+let requestId = 0;
+
+const categoryNames = {
+    telangana: "Telangana Movement",
+    history: "History",
+    spiritual: "Spirituality",
+    exams: "Government Exams",
+    gk: "General Knowledge"
+};
+
+async function filterBooks(page = 1) {
+    const activeRequest = ++requestId;
+
+    currentPage = page;
+
     const searchValue = bookSearch.value.trim();
     const selectedCategory = categoryFilter.value;
 
-    bookCards.forEach((card) => {
-        card.hidden = selectedCategory !== "all" &&
-            card.dataset.category !== selectedCategory;
-    });
     bookResults.replaceChildren();
-    searchMessage.textContent = "Loading books…";
+    pagination.hidden = true;
+    searchMessage.textContent = "Loading books...";
 
-    const params = new URLSearchParams();
-    if (searchValue) params.set("search", searchValue);
-    if (selectedCategory !== "all") params.set("category", selectedCategory);
+    const params = new URLSearchParams({
+        search: searchValue,
+        category: selectedCategory,
+        page: String(currentPage)
+    });
 
     try {
-        const response = await fetch(`${API_BASE_URL}/api/books?${params}`);
+        const response = await fetch(
+            `${API_BASE_URL}/api/books?${params}`
+        );
+
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "Could not load books.");
+
+        if (activeRequest !== requestId) return;
+
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        totalPages = data.totalPages;
 
         if (data.books.length === 0) {
-            searchMessage.textContent = searchValue
-                ? "No matching books found."
-                : "No individual book titles have been added yet.";
+            searchMessage.textContent = "No matching books found.";
             return;
         }
 
-        searchMessage.textContent = `${data.books.length} book(s) found.`;
+        searchMessage.textContent =
+            `${data.total} book(s) found.`;
+
         data.books.forEach((book) => {
             const item = document.createElement("li");
-            item.textContent = book.author
-                ? `${book.title} — ${book.author}`
-                : book.title;
+            item.className = "book-result-card";
+
+            const title = document.createElement("h3");
+            title.textContent = book.title;
+
+            const author = document.createElement("p");
+            author.textContent =
+                `Author: ${book.author || "Unknown"}`;
+
+            const category = document.createElement("p");
+            category.textContent =
+                `Category: ${categoryNames[book.category] || book.category}`;
+
+            const status = document.createElement("span");
+
+            status.className = book.available
+                ? "book-status book-available"
+                : "book-status book-unavailable";
+
+            status.textContent = book.available
+                ? "✓ Available in library"
+                : "Currently unavailable";
+
+            item.append(title, author, category, status);
             bookResults.appendChild(item);
         });
+
+        pageInfo.textContent =
+            `Page ${currentPage} of ${totalPages}`;
+
+        pagination.hidden = totalPages <= 1;
+
+        prevPage.disabled = currentPage <= 1;
+        nextPage.disabled = currentPage >= totalPages;
+
     } catch (error) {
+        if (activeRequest !== requestId) return;
+
         searchMessage.textContent =
-            "Could not connect to the library. Please try again later.";
-        console.error("Book search failed:", error);
+            "Could not load books. Please try again.";
+
+        console.error(error);
     }
 }
 
-searchButton.addEventListener("click", filterBooks);
-bookSearch.addEventListener("input", filterBooks);
-categoryFilter.addEventListener("change", filterBooks);
-filterBooks();
+function clearResults() {
+    requestId++;
+    currentPage = 1;
+    totalPages = 0;
+    bookResults.replaceChildren();
+    searchMessage.textContent = "";
+    pagination.hidden = true;
+}
+
+searchButton.addEventListener("click", () => {
+    filterBooks(1);
+});
+
+bookSearch.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        filterBooks(1);
+    }
+});
+
+bookSearch.addEventListener("input", () => {
+    if (bookSearch.value.trim() === "" &&
+        categoryFilter.value === "all") {
+        clearResults();
+    } else {
+        filterBooks(1);
+    }
+});
+
+categoryFilter.addEventListener("change", () => {
+    filterBooks(1);
+});
+
+viewAllBooks.addEventListener("click", () => {
+    bookSearch.value = "";
+    categoryFilter.value = "all";
+    filterBooks(1);
+});
+
+prevPage.addEventListener("click", () => {
+    if (currentPage > 1) {
+        filterBooks(currentPage - 1);
+    }
+});
+
+nextPage.addEventListener("click", () => {
+    if (currentPage < totalPages) {
+        filterBooks(currentPage + 1);
+    }
+});
+
+clearResults();
 
 const membershipForm = document.getElementById("membershipForm");
 const formMessage = document.getElementById("formMessage");
