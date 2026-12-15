@@ -16,10 +16,10 @@ npm install
 cp .env.example .env
 ```
 
-Set `DATABASE_URL` in `.env` to your PostgreSQL connection string. Create the database named in that URL, then run the schema:
+Set `DATABASE_URL` in `.env` to your PostgreSQL connection string and create that database. Run `schema.sql` against it using your PostgreSQL client. If you also set `DATABASE_URL` in your terminal environment, you can run:
 
 ```sh
-psql "$DATABASE_URL" -f schema.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f schema.sql
 npm run dev
 ```
 
@@ -28,22 +28,43 @@ The API listens on `http://localhost:3000`. Add the frontend's local origin to `
 ## API
 
 - `GET /api/health` checks the database connection.
-- `GET /api/books?search=history&category=history` returns up to 200 matching books. Categories: `telangana`, `history`, `spiritual`, `exams`, `gk`, or `all`.
-- `POST /api/members` accepts JSON with `fullName`, `mobile`, `village`, and `occupation`.
+- `GET /api/books?search=history&category=history&page=1` returns up to 10 books per page, plus `total`, `page`, and `totalPages`. Categories: `telangana`, `history`, `spiritual`, `exams`, `gk`, or `all`.
+- `POST /api/members` accepts JSON with `fullName`, `mobile`, `village`, and `occupation`. A valid new registration returns `201`. Malformed JSON and invalid registration fields return `400`. An already registered mobile number returns `409`.
 
 The schema starts with an empty catalog. Add real titles to the `books` table; the UI will display them from the API. The current website has only category descriptions, not individual book records, so add the library's real catalog before expecting title search results.
 
 ## Frontend API URL
 
-The frontend defaults to `http://localhost:3000` for local development. When deploying the API separately, set this variable in `index.html` before the existing deferred `js/script.js` tag:
+The frontend uses `http://localhost:3000` when served from a loopback address and uses the site's own origin on hosted pages by default. For a different local port or a separate Render API, edit this existing tag in `index.html`:
 
 ```html
-<script>window.LIBRARY_API_BASE_URL = "https://your-api-host.example";</script>
-<script src="js/script.js" defer></script>
+<meta name="library-api-base-url" content="https://your-library-api.onrender.com">
 ```
 
-Use your actual API origin and add the frontend's origin (for example, `https://your-library-site.example`) to `FRONTEND_ORIGINS` on the API host.
+Use the actual public API origin. Add the website's origin to `FRONTEND_ORIGINS` on the backend. Origins include the scheme and any non-default port, with no path or trailing slash. The development defaults allow `http://localhost:5500` and `http://127.0.0.1:5500`. A production server with an unset allowlist permits requests without an `Origin` header, including Render health checks.
 
-## Production
+## Render deployment
 
-Set `DATABASE_URL`, `FRONTEND_ORIGINS`, and `DATABASE_SSL` in the hosting provider's environment settings. Use HTTPS and a managed PostgreSQL database. Never commit the real `.env` file or expose member records through a public API. An authenticated admin feature is a separate future step.
+Create a Node Web Service pointing to a branch that contains `backend/`.
+
+| Render setting | Value |
+| --- | --- |
+| Root Directory | `backend` |
+| Build Command | `npm ci` |
+| Start Command | `npm start` |
+| Health Check Path | `/api/health` |
+| `NODE_ENV` | `production` |
+| `NODE_VERSION` | A supported version such as `24.x` |
+| `FRONTEND_ORIGINS` | Comma-separated exact HTTPS origins for the website |
+| `DATABASE_URL` | PostgreSQL connection URL stored in Render's environment settings |
+
+Render supplies `PORT`. For Render Postgres in the same region, use its internal connection URL and follow Render's [TLS settings](https://render.com/docs/postgresql-creating-connecting#ssl-modes-for-internal-connections). Set `DATABASE_SSL=true` only for connections where the server certificate can be verified. Keep `DATABASE_URL` and the real `.env` on the backend.
+
+Before starting this version, apply `schema.sql` to the production database. If it already has members, check for repeated mobile numbers by counting groups without displaying the numbers:
+
+```sql
+SELECT count(*) AS duplicate_phone_groups
+FROM (SELECT 1 FROM members GROUP BY mobile HAVING count(*) > 1) AS duplicates;
+```
+
+Resolve any existing duplicates with the library before applying the unique index. The schema leaves membership records in place. Set the frontend API origin in `index.html` after Render assigns one.

@@ -6,10 +6,11 @@ import pg from "pg";
 const { Pool } = pg;
 const app = express();
 const port = Number(process.env.PORT || 3000);
+const disallowedOrigin = new Error("Origin is not allowed.");
 
 const allowedOrigins = (
-    process.env.FRONTEND_ORIGINS ||
-    "http://localhost:5500,http://127.0.0.1:5500"
+    process.env.FRONTEND_ORIGINS ??
+    (process.env.NODE_ENV === "production" ? "" : "http://localhost:5500,http://127.0.0.1:5500")
 )
     .split(",")
     .map((origin) => origin.trim())
@@ -45,6 +46,10 @@ const pool = new Pool({
         : undefined,
 });
 
+pool.on("error", () => {
+    console.error("An idle PostgreSQL connection failed.");
+});
+
 // Middleware
 
 app.use(cors({
@@ -53,9 +58,7 @@ app.use(cors({
             return callback(null, true);
         }
 
-        return callback(
-            new Error("Origin is not allowed by CORS.")
-        );
+        return callback(disallowedOrigin);
     },
 }));
 
@@ -250,9 +253,16 @@ app.post("/api/members", async (req, res, next) => {
             `INSERT INTO members
              (full_name, mobile, village, occupation)
              VALUES ($1, $2, $3, $4)
-             RETURNING id, created_at`,
+             ON CONFLICT (mobile) DO NOTHING
+             RETURNING id`,
             [fullName, mobile, village, occupation]
         );
+
+        if (result.rowCount === 0) {
+            return res.status(409).json({
+                error: "A membership already exists for this mobile number."
+            });
+        }
 
         res.status(201).json({
             message: "Registration received.",
@@ -268,14 +278,27 @@ app.post("/api/members", async (req, res, next) => {
 // ERROR HANDLING
 // ========================================
 
-app.use((error, _req, res, next) => {
-
-    console.error(error);
-
+app.use((error, req, res, _next) => {
     if (res.headersSent) {
-        return next(error);
+        // Express's default handler would log the original error.
+        console.error("API response failed after headers were sent.");
+        return req.socket.destroy();
     }
 
+    if (error === disallowedOrigin) {
+        return res.status(403).json({ error: disallowedOrigin.message });
+    }
+
+    if (error.type === "entity.parse.failed" && error.status === 400) {
+        return res.status(400).json({ error: "Request body contains invalid JSON." });
+    }
+
+    if (error.type === "entity.too.large" && error.status === 413) {
+        return res.status(413).json({ error: "Request body is too large." });
+    }
+
+    // Error objects can contain submitted form data or database details.
+    console.error("Unexpected API error.", req.route?.path ?? "Before route");
     res.status(500).json({
         error: "The server could not complete the request."
     });
@@ -285,7 +308,7 @@ app.use((error, _req, res, next) => {
 // START SERVER
 // ========================================
 
-const server = app.listen(port, () => {
+const server = app.listen(port, "0.0.0.0", () => {
     console.log(`Library API listening on port ${port}`);
 });
 

@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS members (
 );
 
 CREATE INDEX IF NOT EXISTS members_created_at_idx ON members (created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS members_mobile_unique_idx ON members (mobile);
 
 -- Add real books with INSERT statements after creating the schema.
 -- Example:

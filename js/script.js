@@ -1,5 +1,8 @@
-const API_BASE_URL =
-    window.LIBRARY_API_BASE_URL || "http://localhost:3000";
+const configuredApiBaseUrl = window.LIBRARY_API_BASE_URL?.trim() ||
+    document.querySelector('meta[name="library-api-base-url"]')?.content.trim();
+const isLocalFrontend = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+const API_BASE_URL = (configuredApiBaseUrl || (isLocalFrontend ? "http://localhost:3000" : ""))
+    .replace(/\/+$/, "");
 
 const bookSearch = document.getElementById("bookSearch");
 const categoryFilter = document.getElementById("categoryFilter");
@@ -103,13 +106,11 @@ async function filterBooks(page = 1) {
         prevPage.disabled = currentPage <= 1;
         nextPage.disabled = currentPage >= totalPages;
 
-    } catch (error) {
+    } catch {
         if (activeRequest !== requestId) return;
 
         searchMessage.textContent =
             "Could not load books. Please try again.";
-
-        console.error(error);
     }
 }
 
@@ -200,11 +201,10 @@ membershipForm.addEventListener("submit", async (event) => {
         formMessage.textContent = "Thank you! Your registration has been received.";
         formMessage.style.color = "#06351e";
         membershipForm.reset();
-    } catch (error) {
+    } catch {
         formMessage.textContent =
             "Could not connect to the library. Please try again later.";
         formMessage.style.color = "#a00000";
-        console.error("Membership submission failed:", error);
     } finally {
         submitButton.disabled = false;
     }
