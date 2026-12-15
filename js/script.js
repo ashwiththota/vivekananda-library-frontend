@@ -1,8 +1,11 @@
+const apiSettings = document.querySelector('meta[name="library-api-base-url"]');
 const configuredApiBaseUrl = window.LIBRARY_API_BASE_URL?.trim() ||
-    document.querySelector('meta[name="library-api-base-url"]')?.content.trim();
+    apiSettings?.content.trim();
 const isLocalFrontend = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
-const API_BASE_URL = (configuredApiBaseUrl || (isLocalFrontend ? "http://localhost:3000" : ""))
-    .replace(/\/+$/, "");
+const defaultApiBaseUrl = isLocalFrontend
+    ? "http://localhost:3000"
+    : apiSettings?.dataset.productionUrl?.trim() || "";
+const API_BASE_URL = (configuredApiBaseUrl || defaultApiBaseUrl).replace(/\/+$/, "");
 
 const bookSearch = document.getElementById("bookSearch");
 const categoryFilter = document.getElementById("categoryFilter");

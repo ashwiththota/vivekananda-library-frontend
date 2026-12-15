@@ -35,13 +35,13 @@ The schema starts with an empty catalog. Add real titles to the `books` table; t
 
 ## Frontend API URL
 
-The frontend uses `http://localhost:3000` when served from a loopback address and uses the site's own origin on hosted pages by default. For a different local port or a separate Render API, edit this existing tag in `index.html`:
+The frontend uses `http://localhost:3000` when served from a loopback address. Hosted pages use the public Render API URL in `data-production-url`. Both settings are in this tag in `index.html`:
 
 ```html
-<meta name="library-api-base-url" content="https://your-library-api.onrender.com">
+<meta name="library-api-base-url" content="" data-production-url="https://vivekananda-library-api.onrender.com">
 ```
 
-Use the actual public API origin. Add the website's origin to `FRONTEND_ORIGINS` on the backend. Origins include the scheme and any non-default port, with no path or trailing slash. The development defaults allow `http://localhost:5500` and `http://127.0.0.1:5500`. A production server with an unset allowlist permits requests without an `Origin` header, including Render health checks.
+Set `content` to override the API URL for a different local port. Leave `content` empty when publishing the frontend. Add the website's origin to `FRONTEND_ORIGINS` on the backend. Origins include the scheme and any non-default port, with no path or trailing slash. The development defaults allow `http://localhost:5500` and `http://127.0.0.1:5500`. A production server with an unset allowlist permits requests without an `Origin` header, including Render health checks.
 
 ## Render deployment
 
@@ -67,4 +67,4 @@ SELECT count(*) AS duplicate_phone_groups
 FROM (SELECT 1 FROM members GROUP BY mobile HAVING count(*) > 1) AS duplicates;
 ```
 
-Resolve any existing duplicates with the library before applying the unique index. The schema leaves membership records in place. Set the frontend API origin in `index.html` after Render assigns one.
+Resolve any existing duplicates with the library before applying the unique index. The schema leaves membership records in place. Update `data-production-url` in `index.html` if the Render API origin changes.
