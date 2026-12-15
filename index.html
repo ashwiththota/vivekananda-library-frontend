@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="library-api-base-url" content="" data-production-url="https://vivekananda-library-api.onrender.com">
 
     <title>Vivekananda Library</title>
 
@@ -125,57 +126,27 @@
 
             </div>
 
-            <div class="book-grid">
 
-                <article class="book-card" data-category="telangana">
-                    <div class="book-icon">📚</div>
-                    <h3>Telangana Movement Books</h3>
-                    <p>
-                        Books on the Telangana statehood
-                        movement and regional history.
-                    </p>
-                </article>
 
-                <article class="book-card" data-category="history">
-                    <div class="book-icon">🏛️</div>
-                    <h3>History Books</h3>
-                    <p>
-                        Explore historical events,
-                        regions and great personalities.
-                    </p>
-                </article>
+           <button id="viewAllBooks" class="view-all-btn" type="button">
+    View All Books
+</button>
 
-                <article class="book-card" data-category="spiritual">
-                    <div class="book-icon">🪷</div>
-                    <h3>Spiritual Books</h3>
-                    <p>
-                        Discover spiritual wisdom,
-                        values and philosophy.
-                    </p>
-                </article>
+<p id="searchMessage" role="status"></p>
 
-                <article class="book-card" data-category="exams">
-                    <div class="book-icon">🎓</div>
-                    <h3>Government Exam Preparation</h3>
-                    <p>
-                        Useful resources for competitive
-                        government examinations.
-                    </p>
-                </article>
+<ul id="bookResults"></ul>
 
-                <article class="book-card" data-category="gk">
-                    <div class="book-icon">📖</div>
-                    <h3>General Knowledge Books</h3>
-                    <p>
-                        Improve your general awareness
-                        and all-round knowledge.
-                    </p>
-                </article>
+<div id="pagination" class="pagination" hidden>
+    <button id="prevPage" type="button">
+        ← Previous
+    </button>
 
-            </div>
+    <span id="pageInfo"></span>
 
-            <p id="searchMessage" role="status"></p>
-            <ul id="bookResults"></ul>
+    <button id="nextPage" type="button">
+        Next →
+    </button>
+</div>
 
         </section>
 
@@ -266,7 +237,7 @@
                     </button>
 
                     <p class="form-note">
-                        Demo form: registration details are not saved.
+                        Registration details are submitted to the library.
                     </p>
 
                     <p id="formMessage" role="status"></p>
