@@ -30,3 +30,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS members_mobile_unique_idx ON members (mobile);
 -- Example:
 -- INSERT INTO books (title, author, category)
 -- VALUES ('Example book', 'Author name', 'history');
+
+CREATE TABLE IF NOT EXISTS staff_accounts (
+  id BIGSERIAL PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE CHECK (username ~ '^[a-z0-9][a-z0-9._-]{2,39}$'),
+  password_hash TEXT NOT NULL,
+  is_owner BOOLEAN NOT NULL DEFAULT FALSE,
+  revoked_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS book_audit_log (
+  id BIGSERIAL PRIMARY KEY,
+  book_id BIGINT NOT NULL,
+  staff_id BIGINT NOT NULL REFERENCES staff_accounts(id),
+  action TEXT NOT NULL CHECK (action IN ('created', 'edited')),
+  before_book JSONB,
+  after_book JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

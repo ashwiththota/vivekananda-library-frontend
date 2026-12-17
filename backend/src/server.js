@@ -2,9 +2,13 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import pg from "pg";
+import { adminRouter } from "./admin.js";
 
 const { Pool } = pg;
 const app = express();
+if (process.env.ADMIN_TRUSTED_PROXIES) {
+    app.set("trust proxy", process.env.ADMIN_TRUSTED_PROXIES.split(",").map(value => value.trim()).filter(Boolean));
+}
 const port = Number(process.env.PORT || 3000);
 const disallowedOrigin = new Error("Origin is not allowed.");
 
@@ -51,6 +55,8 @@ pool.on("error", () => {
 });
 
 // Middleware
+
+app.use("/admin", adminRouter(pool, categories));
 
 app.use(cors({
     origin(origin, callback) {

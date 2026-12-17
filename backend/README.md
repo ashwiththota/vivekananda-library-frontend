@@ -33,6 +33,14 @@ The API listens on `http://localhost:3000`. Add the frontend's local origin to `
 
 The schema starts with an empty catalog. Add real titles to the `books` table; the UI will display them from the API. The current website has only category descriptions, not individual book records, so add the library's real catalog before expecting title search results.
 
+## Staff dashboard
+
+Apply `schema.sql` to create the staff and audit tables. Set `STAFF_BOOTSTRAP_PASSWORD` in your private shell environment to a unique password of 15 to 128 characters, then run `node src/create-staff-owner.js library-owner` from this directory. Clear the bootstrap password from the shell after use. Set `ADMIN_ENABLED=true` in the backend environment and open `http://localhost:3000/admin/` locally. Use the backend HTTPS address for hosted access.
+
+The owner creates individual staff accounts and assigns unique initial passwords. Staff can review registrations and manage books. Owners can revoke regular staff accounts and review the actor, timestamp and values for book changes. Revoked accounts lose existing sessions and cannot sign in again. Owner accounts are provisioned through the bootstrap command and are outside the dashboard's revoke controls.
+
+The old `ADMIN_ACCESS_KEY` can be removed from your local configuration. Sessions and login rate limits are stored in one backend process. Sessions expire after an hour or when that process restarts. Direct connections are limited by their source IP. Behind a reverse proxy, configure `ADMIN_TRUSTED_PROXIES` only with the addresses or CIDRs of trusted proxies and verify that distinct client IPs reach the application before enabling hosted access.
+
 ## Frontend API URL
 
 The frontend uses `http://localhost:3000` when served from a loopback address. Hosted pages use the public Render API URL in `data-production-url`. Both settings are in this tag in `index.html`:
