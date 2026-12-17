@@ -175,4 +175,6 @@ byId("logout").onclick = event => run(event.currentTarget, async () => {
     await request("session", "DELETE");
     signedOut();
 });
+login.querySelector('button[type="submit"]').disabled = false;
+newStaff.querySelector('button[type="submit"]').disabled = false;
 openDashboard().catch(() => {});

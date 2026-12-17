@@ -17,10 +17,10 @@
 <main>
   <h1>Vivekananda Library Staff</h1>
   <p id="status" role="status"></p>
-  <form id="login">
+  <form id="login" method="post">
     <label>Username <input name="username" required autocomplete="username"></label>
     <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
-    <button>Sign in</button>
+    <button type="submit" disabled>Sign in</button>
   </form>
   <div id="dashboard" hidden>
     <p id="staff-identity"></p>
@@ -50,10 +50,10 @@
     <div id="owner-tools" hidden>
       <section>
         <h2>Staff accounts</h2>
-        <form id="new-staff">
+        <form id="new-staff" method="post">
           <label>New staff username <input name="username" required minlength="3" maxlength="40" autocomplete="off"></label>
           <label>Initial password <input name="password" type="password" required minlength="15" maxlength="128" autocomplete="new-password"></label>
-          <button>Create staff account</button>
+          <button type="submit" disabled>Create staff account</button>
         </form>
         <div class="table"><table aria-label="Staff accounts"><thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="staff"></tbody></table></div>
         <button id="staff-more" hidden>More staff accounts</button>
