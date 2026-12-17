@@ -33,6 +33,12 @@ The API listens on `http://localhost:3000`. Add the frontend's local origin to `
 
 The schema starts with an empty catalog. Add real titles to the `books` table; the UI will display them from the API. The current website has only category descriptions, not individual book records, so add the library's real catalog before expecting title search results.
 
+## Staff dashboard
+
+Generate a staff access key with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and save it as `ADMIN_ACCESS_KEY` in the backend environment. Open `http://localhost:3000/admin/` for local use or the backend's HTTPS URL followed by `/admin/` after deployment. Staff can review registrations and add or edit books. The dashboard is disabled until a key of at least 32 characters is configured.
+
+This first version uses one shared staff key and one backend instance. Sign-ins expire after an hour or when the server restarts. Rotate the key in the backend environment and restart the server when staff access changes.
+
 ## Frontend API URL
 
 The frontend uses `http://localhost:3000` when served from a loopback address. Hosted pages use the public Render API URL in `data-production-url`. Both settings are in this tag in `index.html`:

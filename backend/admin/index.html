@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivekananda Library Staff</title>
+<style>
+  body { font: 1rem system-ui; color: #17352c; background: #f5f7f2; margin: 0; }
+  main { max-width: 65rem; margin: auto; padding: 2rem 1rem; }
+  section, form { background: white; padding: 1rem; border-radius: .65rem; margin: 1rem 0; }
+  label { display: block; margin-block: .65rem; }
+  input, select, button { font: inherit; padding: .45rem; }
+  button { background: #18543f; color: white; border: 0; border-radius: .3rem; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; padding: .5rem; border-bottom: 1px solid #dce6dd; }
+  .table { overflow-x: auto; }
+</style>
+<main>
+  <h1>Vivekananda Library Staff</h1>
+  <p id="status" role="status"></p>
+  <form id="login">
+    <label>Staff access key <input name="key" type="password" required autocomplete="current-password"></label>
+    <button>Sign in</button>
+  </form>
+  <div id="dashboard" hidden>
+    <button id="logout">Sign out</button>
+    <section>
+      <h2>Books</h2>
+      <form id="book">
+        <h3 id="book-heading">Add a book</h3>
+        <label>Title <input name="title" required maxlength="250"></label>
+        <label>Author <input name="author" maxlength="250"></label>
+        <label>Category <select name="category" required>
+          <option value="telangana">Telangana Movement</option><option value="history">History</option>
+          <option value="spiritual">Spirituality</option><option value="exams">Government Exams</option>
+          <option value="gk">General Knowledge</option>
+        </select></label>
+        <label><input type="checkbox" name="available" checked> Available</label>
+        <button>Save book</button> <button type="button" id="cancel" hidden>Cancel edit</button>
+      </form>
+      <div class="table"><table aria-label="Books"><thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Available</th><th>Action</th></tr></thead><tbody id="books"></tbody></table></div>
+      <button id="books-more" hidden>More books</button>
+    </section>
+    <section>
+      <h2>Registrations</h2>
+      <div class="table"><table aria-label="Registrations"><thead><tr><th>Name</th><th>Mobile</th><th>Village</th><th>Occupation</th><th>Registered</th></tr></thead><tbody id="members"></tbody></table></div>
+      <button id="members-more" hidden>More registrations</button>
+    </section>
+  </div>
+</main>
+<script src="/admin/dashboard.js" defer></script>
+</html>

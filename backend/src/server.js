@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import pg from "pg";
+import { adminRouter } from "./admin.js";
 
 const { Pool } = pg;
 const app = express();
@@ -51,6 +52,8 @@ pool.on("error", () => {
 });
 
 // Middleware
+
+app.use("/admin", adminRouter(pool, categories));
 
 app.use(cors({
     origin(origin, callback) {
