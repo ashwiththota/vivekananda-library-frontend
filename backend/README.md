@@ -35,9 +35,11 @@ The schema starts with an empty catalog. Add real titles to the `books` table; t
 
 ## Staff dashboard
 
-Generate a staff access key with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and save it as `ADMIN_ACCESS_KEY` in the backend environment. Open `http://localhost:3000/admin/` for local use or the backend's HTTPS URL followed by `/admin/` after deployment. Staff can review registrations and add or edit books. The dashboard is disabled until a key of at least 32 characters is configured.
+Apply `schema.sql` to create the staff and audit tables. Set `STAFF_BOOTSTRAP_PASSWORD` in your private shell environment to a unique password of 15 to 128 characters, then run `node src/create-staff-owner.js library-owner` from this directory. Clear the bootstrap password from the shell after use. Set `ADMIN_ENABLED=true` in the backend environment and open `http://localhost:3000/admin/` locally. Use the backend HTTPS address for hosted access.
 
-This first version uses one shared staff key and one backend instance. Sign-ins expire after an hour or when the server restarts. Rotate the key in the backend environment and restart the server when staff access changes.
+The owner creates individual staff accounts and assigns unique initial passwords. Staff can review registrations and manage books. Owners can revoke regular staff accounts and review the actor, timestamp and values for book changes. Revoked accounts lose existing sessions and cannot sign in again. Owner accounts are provisioned through the bootstrap command and are outside the dashboard's revoke controls.
+
+The old `ADMIN_ACCESS_KEY` can be removed from your local configuration. Sessions and login rate limits are stored in one backend process. Sessions expire after an hour or when that process restarts. Direct connections are limited by their source IP. Behind a reverse proxy, configure `ADMIN_TRUSTED_PROXIES` only with the addresses or CIDRs of trusted proxies and verify that distinct client IPs reach the application before enabling hosted access.
 
 ## Frontend API URL
 

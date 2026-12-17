@@ -18,10 +18,12 @@
   <h1>Vivekananda Library Staff</h1>
   <p id="status" role="status"></p>
   <form id="login">
-    <label>Staff access key <input name="key" type="password" required autocomplete="current-password"></label>
+    <label>Username <input name="username" required autocomplete="username"></label>
+    <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
     <button>Sign in</button>
   </form>
   <div id="dashboard" hidden>
+    <p id="staff-identity"></p>
     <button id="logout">Sign out</button>
     <section>
       <h2>Books</h2>
@@ -45,6 +47,23 @@
       <div class="table"><table aria-label="Registrations"><thead><tr><th>Name</th><th>Mobile</th><th>Village</th><th>Occupation</th><th>Registered</th></tr></thead><tbody id="members"></tbody></table></div>
       <button id="members-more" hidden>More registrations</button>
     </section>
+    <div id="owner-tools" hidden>
+      <section>
+        <h2>Staff accounts</h2>
+        <form id="new-staff">
+          <label>New staff username <input name="username" required minlength="3" maxlength="40" autocomplete="off"></label>
+          <label>Initial password <input name="password" type="password" required minlength="15" maxlength="128" autocomplete="new-password"></label>
+          <button>Create staff account</button>
+        </form>
+        <div class="table"><table aria-label="Staff accounts"><thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="staff"></tbody></table></div>
+        <button id="staff-more" hidden>More staff accounts</button>
+      </section>
+      <section>
+        <h2>Book audit log</h2>
+        <div class="table"><table aria-label="Book audit log"><thead><tr><th>Time</th><th>Staff</th><th>Action</th><th>Previous values</th><th>Saved values</th></tr></thead><tbody id="audit"></tbody></table></div>
+        <button id="audit-more" hidden>More audit entries</button>
+      </section>
+    </div>
   </div>
 </main>
 <script src="/admin/dashboard.js" defer></script>
